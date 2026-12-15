@@ -1,0 +1,1088 @@
+<!doctype html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DOKLE OG</title>
+<style>
+  :root {
+    --bg: #f3efe6; --card: #ffffff; --ink: #1f2937; --muted: #6b7280; --line: #e5e0d3;
+    --green: #16a34a; --green-d: #15803d; --green-l: #dcfce7; --amber: #f59e0b; --red: #dc2626;
+    --sea: #cfe8f5; --land: #efe9d6;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--bg); color: var(--ink);
+    display: flex; justify-content: center;
+  }
+  .wrap { width: 100%; max-width: 640px; padding: 16px 16px 40px; padding-top: 64px; }
+  header { text-align: center; margin-bottom: 14px; }
+  h1 {
+    margin: 0; font-size: 2.3rem; font-weight: 900; letter-spacing: -1px; color: var(--ink);
+  }
+  h1::before { content: "📍"; font-size: 1.6rem; margin-right: 8px; vertical-align: 3px; }
+  h1::after { content: "?"; color: var(--green); }
+  .sub { margin: 4px 0 0; color: var(--muted); font-size: .95rem; }
+  .karta {
+    background: var(--card); border: 1px solid var(--line); border-radius: 18px;
+    padding: 18px; margin-bottom: 14px; box-shadow: 0 2px 0 rgba(0,0,0,.03), 0 8px 24px rgba(31,41,55,.06);
+  }
+  .karta.mapa { padding: 8px; overflow: hidden; }
+  svg { display: block; width: 100%; height: auto; border-radius: 12px; }
+  .km { text-align: center; font-weight: 800; margin: 8px 0 4px; color: var(--ink); }
+  .gore { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .krug { color: var(--muted); font-size: .85rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
+  .sekunde {
+    font-weight: 900; font-size: 1.05rem; color: var(--green-d); background: var(--green-l);
+    padding: 3px 12px; border-radius: 999px; font-variant-numeric: tabular-nums;
+  }
+  .sekunde.hitno { color: #fff; background: var(--red); }
+  .tajmer { height: 8px; background: #ece7da; border-radius: 6px; margin-bottom: 16px; overflow: hidden; }
+  .tajmer div { height: 100%; width: 100%; background: var(--green); transition: width .1s linear, background .3s; border-radius: 6px; }
+  .tajmer div.hitno { background: var(--red); }
+  .pitanje { font-size: 1.35rem; font-weight: 800; margin-bottom: 16px; line-height: 1.25; }
+  form { display: flex; gap: 8px; }
+  input {
+    flex: 1; padding: 14px 16px; font-size: 1.05rem; border-radius: 12px;
+    border: 2px solid var(--line); background: #fbfaf6; color: var(--ink); outline: none; min-width: 0;
+  }
+  input:focus { border-color: var(--green); background: #fff; }
+  button {
+    padding: 13px 22px; font-size: 1rem; font-weight: 800; border: 0; border-radius: 12px;
+    background: var(--green); color: #fff; cursor: pointer; box-shadow: 0 3px 0 var(--green-d);
+    transition: transform .05s, box-shadow .05s;
+  }
+  button:hover { background: #22c55e; }
+  button:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--green-d); }
+  .prijedlog {
+    margin-top: 12px; padding: 14px 16px; border-radius: 14px;
+    background: #fffbeb; border: 2px solid #fcd34d;
+  }
+  .pr-naslov { font-size: 1.05rem; font-weight: 800; margin-bottom: 4px; }
+  .chip { display: inline-block; padding: 2px 10px; border-radius: 8px; background: #fcd34d; color: #1c1917; font-weight: 800; }
+  .pr-opis { color: var(--muted); font-size: .85rem; margin-bottom: 12px; }
+  .pr-gumbi { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pr-gumbi button { padding: 9px 14px; font-size: .9rem; }
+  .pr-gumbi button.sek { background: #fff; color: var(--ink); border: 1px solid var(--line); box-shadow: 0 2px 0 var(--line); }
+  .pr-gumbi button.sek:hover { background: #f5f1e6; }
+  .nema-poruka { margin-top: 10px; padding: 10px 14px; border-radius: 12px; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; font-weight: 600; }
+  kbd { font-family: inherit; font-size: .7rem; border: 1px solid rgba(0,0,0,.25); border-radius: 5px; padding: 1px 5px; margin-left: 4px; opacity: .8; }
+  .rez { margin-top: 14px; }
+  .rez .glavno { font-size: 1.15rem; font-weight: 900; margin-bottom: 4px; }
+  .rez .opis { color: var(--muted); margin-bottom: 14px; }
+  .dobro { color: var(--green-d); }
+  .lose { color: #b45309; }
+  .crveno { color: var(--red); }
+  .kraj { text-align: center; }
+  .kraj h2 { margin: 4px 0 8px; font-size: 1.7rem; font-weight: 900; }
+  .vozila { display: flex; flex-wrap: wrap; gap: 12px 6px; justify-content: center; margin: 8px 0 4px; }
+  .vozilo { width: 78px; text-align: center; font-size: .78rem; font-weight: 800; }
+  .vozilo .ikona {
+    width: 52px; height: 52px; margin: 0 auto 6px; border-radius: 50%;
+    border: 3px solid #fff; box-shadow: 0 2px 8px rgba(0,0,0,.18);
+    display: flex; align-items: center; justify-content: center; font-size: 1.5rem;
+  }
+  .vozilo .raspon { color: var(--muted); font-weight: 700; font-size: .72rem; margin-top: 2px; }
+  .skala { height: 5px; border-radius: 3px; margin-top: 12px;
+    background: linear-gradient(90deg, #78716c, #dc2626, #2563eb, #0891b2, #f59e0b, #16a34a, #a855f7); }
+  .skala-oznake { display: flex; justify-content: space-between; font-size: .75rem; color: var(--muted); margin-top: 4px; font-weight: 600; }
+  .zvuk {
+    position: fixed; top: 10px; right: 10px; width: 44px; height: 44px; padding: 0; border-radius: 50%;
+    background: #fff; border: 1px solid var(--line); font-size: 1.2rem; color: var(--ink); z-index: 10;
+    box-shadow: 0 2px 8px rgba(0,0,0,.08);
+  }
+  .zvuk:hover { background: #f5f1e6; }
+  .jezik { position: fixed; top: 10px; left: 10px; display: flex; gap: 4px; z-index: 10; }
+  .jezik button { padding: 0 12px; height: 44px; margin: 0; font-size: .85rem; background: #fff; color: var(--ink); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+  .jezik button:hover { background: #f5f1e6; }
+  .jezik button.aktivan { background: var(--green); color: #fff; border-color: var(--green); }
+  .skrij { display: none; }
+
+  .ow-podnozje { text-align: center; margin-top: 18px; }
+  .ow-podnozje button { background: transparent; color: var(--muted); box-shadow: none; font-size: .8rem; font-weight: 600; padding: 8px 14px; border: 1px solid var(--line); }
+  .ow-podnozje button:hover { background: #fff; color: var(--ink); }
+  .ow-back { position: fixed; inset: 0; background: rgba(31,41,55,.55); z-index: 100; display: flex; align-items: flex-start; justify-content: center; overflow-y: auto; padding: 20px 12px; }
+  .ow-back.skrij { display: none; }
+  .ow-box { background: #fff; border-radius: 18px; padding: 20px; width: 100%; max-width: 640px; box-shadow: 0 20px 60px rgba(0,0,0,.3); }
+  .ow-box h2 { margin: 0 0 6px; font-size: 1.3rem; }
+  .ow-box label { display: block; font-size: .8rem; font-weight: 700; color: var(--muted); margin: 12px 0 0; }
+  .ow-box label input, .ow-box label select { display: block; width: 100%; margin-top: 4px; font-size: 1rem; font-weight: 400; color: var(--ink); }
+  select { padding: 12px 14px; border-radius: 12px; border: 2px solid var(--line); background: #fbfaf6; }
+  .ow-sub { color: var(--muted); font-size: .85rem; margin: 6px 0; }
+  .ow-red { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .ow-red button, .ow-glava button { padding: 10px 14px; font-size: .9rem; }
+  button.sek { background: #fff; color: var(--ink); border: 1px solid var(--line); box-shadow: 0 2px 0 var(--line); }
+  button.sek:hover { background: #f5f1e6; }
+  button.crvena { color: var(--red); }
+  .ow-glava { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .ow-tko { font-size: .85rem; font-weight: 700; color: var(--green-d); margin-right: 6px; }
+  .ow-odg { display: flex; gap: 6px; margin-top: 6px; }
+  .ow-odg input { padding: 9px 12px; font-size: .95rem; }
+  .ow-odg input.ow-km { flex: 0 0 72px; }
+  .ow-odg button { padding: 8px 12px; }
+  #ow-lista { max-height: 38vh; overflow-y: auto; padding-right: 4px; }
+  .ow-greska { margin-top: 10px; padding: 9px 12px; border-radius: 10px; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; font-weight: 600; }
+  .ow-info { margin-top: 12px; padding: 9px 12px; border-radius: 10px; background: var(--green-l); color: var(--green-d); font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="jezik">
+  <button id="jez-hr" type="button" title="Hrvatski">HR</button>
+  <button id="jez-bs" type="button" title="Bosanski">BS</button>
+</div>
+<button id="zvuk" class="zvuk" type="button" title="Uključi/isključi zvuk">🔊</button>
+<div class="wrap">
+  <header>
+    <h1>DOKLE OG</h1>
+    <p class="sub" id="sub">Putuj od Biograda do Splita. Što je odgovor rjeđi, to dalje ideš!</p>
+  </header>
+
+  <div class="karta mapa">
+    <svg id="mapa" viewBox="0 0 600 340" xmlns="http://www.w3.org/2000/svg">
+      <rect width="600" height="340" fill="#cfe8f5"/>
+      <path d="M 0 0 L 600 0 L 600 120 C 540 150 520 230 600 340 L 0 340 Z" fill="#efe9d6"/>
+      <path d="M 0 0 L 600 0 L 600 120 C 540 150 520 230 600 340 L 0 340 Z" fill="none" stroke="#d9d0b4" stroke-width="2"/>
+      <circle cx="120" cy="250" r="9" fill="#efe9d6" stroke="#d9d0b4"/><circle cx="170" cy="285" r="6" fill="#efe9d6" stroke="#d9d0b4"/>
+      <circle cx="330" cy="290" r="11" fill="#efe9d6" stroke="#d9d0b4"/><circle cx="390" cy="318" r="7" fill="#efe9d6" stroke="#d9d0b4"/>
+      <path id="cesta" d="M 50 60 C 150 30 210 140 290 115 S 410 55 445 150 S 480 275 550 295"
+            fill="none" stroke="#ffffff" stroke-width="16" stroke-linecap="round"/>
+      <path d="M 50 60 C 150 30 210 140 290 115 S 410 55 445 150 S 480 275 550 295"
+            fill="none" stroke="#b8b09a" stroke-width="2" stroke-dasharray="8 8" stroke-linecap="round"/>
+      <path id="put" d="M 50 60 C 150 30 210 140 290 115 S 410 55 445 150 S 480 275 550 295"
+            fill="none" stroke="#16a34a" stroke-width="8" stroke-linecap="round" stroke-dasharray="0 9999"/>
+      <g id="stajalista"></g>
+      <text id="auto" font-size="28" text-anchor="middle" dominant-baseline="central">🚗</text>
+    </svg>
+    <div class="km" id="km"></div>
+  </div>
+
+  <div class="karta" id="igra">
+    <div class="gore"><div class="krug" id="krug"></div><div class="sekunde" id="sekunde">20 s</div></div>
+    <div class="tajmer"><div id="traka"></div></div>
+    <div class="pitanje" id="pitanje"></div>
+    <div id="uvod">
+      <div class="vozila" id="vozila"></div>
+      <div class="skala"></div>
+      <div class="skala-oznake"><span id="t-cesci">češći odgovor</span><span id="t-rjedi">rjeđi odgovor →</span></div>
+    </div>
+    <form id="forma" class="skrij">
+      <input id="odg" type="text" autocomplete="off" placeholder="Upiši odgovor i pritisni ENTER..." required>
+      <button type="submit">OK</button>
+    </form>
+    <div class="prijedlog skrij" id="prijedlog">
+      <div class="pr-naslov"><span id="t-misli">Misliš na</span> <span class="chip" id="pr-ime"></span>?</div>
+      <div class="pr-opis" id="t-pr-opis">Stisni Enter ili Potvrdi za slanje, ili ispravi odgovor.</div>
+      <div class="pr-gumbi">
+        <button type="button" id="pr-potvrdi"><span id="t-potvrdi">Potvrdi</span> <kbd>Enter</kbd></button>
+        <button type="button" class="sek" id="pr-ne"></button>
+      </div>
+    </div>
+    <div class="nema-poruka skrij" id="nema"></div>
+    <div class="rez skrij" id="rez"></div>
+  </div>
+
+  <div class="karta kraj skrij" id="kraj"></div>
+</div>
+
+<script>
+(function () {
+  var CILJ = 120, KRUGOVA = 10, VRIJEME = 20;
+  var STOPE = [
+    ["Biograd", 0], ["Pakoštane", 12], ["Vodice", 40], ["Šibenik", 56], ["Primošten", 75],
+    ["Rogoznica", 85], ["Trogir", 100], ["Kaštela", 110], ["Split", 120]
+  ];
+
+  // [ [aliasi...], km ]  - što više km, to je odgovor rjeđi. Prvi alias se prikazuje igraču.
+  var PITANJA = [
+    { p: "Navedi neku rudu u Minecraftu", o: [
+      [["ugljen","coal"],3],[["željezo","iron","željezna ruda"],5],[["zlato","gold"],9],[["bakar","copper"],12],
+      [["dijamant","diamond"],14],[["redstone","crveni kamen"],17],[["lapis lazuli","lapis","lazuli"],20],[["smaragd","emerald"],24],
+      [["kvarc","quartz","nether quartz"],21],[["nether gold","nether zlato"],22],[["netherite","ancient debris","starodrevni ostaci"],25]] },
+    { p: "Navedi neku životinju iz Minecrafta", o: [
+      [["krava","cow"],3],[["svinja","pig"],4],[["ovca","sheep"],5],[["kokoš","kokos","chicken"],7],
+      [["konj","horse"],10],[["vuk","wolf"],13],[["mačka","cat"],15],[["lama","llama"],19],[["papagaj","parrot"],22],[["aksolotl","axolotl"],25],
+      [["zec","rabbit"],9],[["bakalar","cod"],10],[["losos","salmon"],11],[["magarac","donkey"],11],[["šišmiš","bat"],12],
+      [["pčela","bee"],13],[["lisica","fox"],14],[["kornjača","turtle"],15],[["dupin","dolphin"],16],[["polarni medvjed","polar bear"],16],
+      [["koza","goat"],17],[["panda"],17],[["ocelot"],18],[["tropska riba","tropical fish"],18],[["žaba","frog"],20],
+      [["mazga","mula","mule"],21],[["deva","camel"],22],[["glow squid","svjetleća sipa"],23],[["sniffer","njuškalo"],24],[["armadillo","pasanac"],25]] },
+    { p: "Navedi neki hrvatski otok", o: [
+      [["Hvar"],4],[["Brač"],5],[["Korčula"],7],[["Krk"],8],[["Pag"],10],[["Vis"],14],
+      [["Lošinj"],16],[["Cres"],18],[["Lastovo"],22],[["Mljet"],24],
+      [["Rab"],9],[["Brijuni"],11],[["Čiovo"],12],[["Murter"],12],[["Dugi otok"],13],[["Lokrum"],13],[["Ugljan"],14],
+      [["Pašman"],15],[["Šolta"],15],[["Vir"],17],[["Šipan"],19],[["Zlarin"],20],[["Prvić"],21],[["Lopud"],21],
+      [["Silba"],22],[["Iž"],22],[["Koločep"],22],[["Unije"],23],[["Susak"],24],[["Olib"],24],[["Molat"],24],[["Žirje"],24],
+      [["Krapanj"],25],[["Ilovik"],25],[["Biševo"],25],[["Premuda"],25]] },
+    { p: "Navedi neku boju vune u Minecraftu", o: [
+      [["bijela","white"],3],[["crvena","red"],4],[["plava","blue"],5],[["zelena","green"],6],[["crna","black"],8],[["žuta","yellow"],10],
+      [["narančasta","orange"],13],[["ljubičasta","purple"],16],[["roza","ružičasta","pink"],19],[["cijan","tirkizna","cyan"],23],
+      [["siva","gray","grey"],9],[["smeđa","braon","brown"],11],[["svijetlosiva","light gray","light grey"],14],
+      [["svijetloplava","light blue"],17],[["limeta","svijetlozelena","lime"],18],[["magenta"],21]] },
+    { p: "Navedi neko hrvatsko jelo", o: [
+      [["ćevapi","ćevapčići"],3],[["sarma"],5],[["pašticada"],8],[["peka"],10],[["brudet"],12],
+      [["crni rižot"],14],[["štrukli"],16],[["fritule"],18],[["soparnik"],21],[["blitva"],24],
+      [["janjetina","janjetina na ražnju"],4],[["ražnjići"],5],[["burek"],5],[["punjene paprike"],6],[["pršut"],6],
+      [["kremšnita"],7],[["grah","varivo"],7],[["gulaš"],8],[["kulen"],9],[["purica s mlincima","mlinci"],9],
+      [["đuveč"],10],[["krvavice"],12],[["buzara"],13],[["paški sir"],14],[["fiš paprikaš"],14],[["rafioli"],15],
+      [["čobanac"],15],[["orahnjača"],15],[["rožata"],16],[["bakalar na bijelo"],17],[["fuži"],18],[["makovnjača"],19],
+      [["tripice"],19],[["žgvacet"],20],[["sir i vrhnje"],22],[["manistra"],24]] },
+    { p: "Navedi neki grad u Hrvatskoj", o: [
+      [["Zagreb"],2],[["Split"],3],[["Rijeka"],4],[["Osijek"],5],[["Zadar"],7],[["Pula"],9],
+      [["Šibenik"],11],[["Varaždin"],12],[["Karlovac"],14],[["Vukovar"],15],[["Slavonski Brod"],16],[["Čakovec"],18],[["Knin"],20],[["Gospić"],24],
+      [["Dubrovnik"],4],[["Velika Gorica"],8],[["Makarska"],10],[["Rovinj"],10],[["Poreč"],11],[["Samobor"],11],
+      [["Trogir"],12],[["Opatija"],12],[["Sisak"],13],[["Zaprešić"],13],[["Koprivnica"],14],[["Omiš"],14],
+      [["Bjelovar"],15],[["Vinkovci"],15],[["Sinj"],15],[["Đakovo"],16],[["Biograd na Moru","Biograd"],16],
+      [["Požega"],17],[["Ploče"],17],[["Kutina"],17],[["Crikvenica"],17],[["Virovitica"],18],[["Nova Gradiška"],18],[["Vodice"],18],
+      [["Krapina"],19],[["Daruvar"],20],[["Imotski"],20],[["Senj"],20],[["Zabok"],20],[["Metković"],21],[["Ogulin"],21],[["Našice"],21],
+      [["Slunj"],23],[["Pakrac"],22],[["Valpovo"],22],[["Beli Manastir"],22],[["Ivanić-Grad"],22],
+      [["Donji Miholjac"],24],[["Ludbreg"],24],[["Lepoglava"],25],[["Čazma"],25],[["Pleternica"],25]] },
+    { p: "Navedi neko oružje ili alat u Minecraftu", o: [
+      [["mač","sword"],3],[["kramp","pickaxe"],4],[["sjekira","axe"],5],[["luk","bow"],7],
+      [["lopata","shovel"],9],[["motika","hoe"],12],[["štit","shield"],14],[["trozubac","trident"],16],[["samostrel","crossbow"],19],[["buzdovan","mace"],24],
+      [["strijela","arrow"],6],[["škare","shears"],10],[["štap za pecanje","ribički štap","fishing rod"],11],
+      [["kremen i čelik","flint and steel"],15],[["mrkva na štapu","carrot on a stick"],20],[["dogled","spyglass"],22],[["četkica","brush"],23]] },
+    { p: "Navedi neko čudovište iz Minecrafta", o: [
+      [["creeper","kriper"],3],[["zombi","zombie"],4],[["kostur","skeleton"],5],[["pauk","spider"],7],
+      [["enderman"],8],[["vještica","witch"],12],[["blaze"],14],[["ghast"],15],[["wither"],17],[["warden"],20],[["phantom"],22],
+      [["slime"],9],[["ender dragon","zmaj","ender zmaj"],10],[["špiljski pauk","cave spider"],11],[["pillager","pljačkaš"],12],
+      [["silverfish","srebrna ribica"],13],[["zombi piglin","zombie piglin"],13],[["piglin"],14],[["utopljenik","drowned"],14],
+      [["husk"],15],[["vindicator"],15],[["stray"],16],[["magma cube"],16],[["guardian","čuvar"],17],[["shulker"],18],
+      [["zombi seljak","zombie villager"],18],[["evoker"],19],[["hoglin"],19],[["ravager"],20],[["vex"],21],
+      [["elder guardian","stari čuvar"],22],[["zoglin"],23],[["breeze"],24],[["bogged"],25],[["creaking"],25]] },
+    { p: "Navedi neku hrvatsku rijeku", o: [
+      [["Sava"],3],[["Drava"],4],[["Dunav"],5],[["Kupa"],7],[["Neretva"],9],[["Cetina"],11],
+      [["Krka"],12],[["Una"],13],[["Mura"],15],[["Korana"],18],[["Zrmanja"],21],[["Mirna"],24],
+      [["Rječina"],16],[["Mrežnica"],17],[["Vuka"],18],[["Dobra"],19],[["Bednja"],20],[["Lonja"],20],[["Orljava"],21],[["Ilova"],21],
+      [["Sutla"],21],[["Bosut"],22],[["Lika"],22],[["Gacka"],22],[["Glina"],23],[["Karašica"],23]] },
+    { p: "Navedi neki blok iz Minecrafta", o: [
+      [["zemlja","dirt"],3],[["kamen","stone"],4],[["drvo","wood"],5],[["pijesak","sand"],6],
+      [["trava","grass"],7],[["šljunak","gravel"],9],[["TNT"],11],[["bedrock"],12],[["obsidijan","obsidian"],14],
+      [["netherrack"],16],[["kaktus","cactus"],18],[["deepslate"],20],[["sculk"],24],
+      [["oblutak","cobblestone"],4],[["daske","planks"],5],[["vuna","wool"],6],[["škrinja","chest"],6],[["peć","furnace"],7],
+      [["radni stol","crafting table"],8],[["staklo","glass"],8],[["krevet","bed"],9],[["snijeg","snow"],9],[["glina","clay"],10],
+      [["led","ice"],11],[["bundeva","pumpkin"],12],[["željezni blok","iron block"],12],[["beton","concrete"],13],[["zlatni blok","gold block"],13],
+      [["lubenica","melon"],14],[["dijamantni blok","diamond block"],15],[["blato","mud"],15],[["bala sijena","hay bale"],16],
+      [["mahovina","moss"],16],[["glowstone"],17],[["terakota","terracotta"],17],[["end stone"],18],[["soul sand"],19],[["magma blok","magma block"],19],
+      [["slime blok","slime block"],20],[["bakreni blok","copper block"],20],[["prismarin","prismarine"],21],[["med","honey block","honey"],22],
+      [["ametist","amethyst"],23],[["crying obsidian"],24]] },
+    { p: "Navedi neku hranu iz Minecrafta", o: [
+      [["jabuka","apple"],3],[["mrkva","carrot"],4],[["krumpir","potato"],5],[["kruh","bread"],6],
+      [["lubenica","melon"],8],[["bundeva","tikva","pumpkin"],10],[["kolač","cake"],12],[["bobice","berries"],16],[["kakao","cocoa"],19],[["zlatna jabuka","golden apple"],24],
+      [["pečena govedina","pečeni odrezak","steak","biftek","cooked beef"],4],[["pečena svinjetina","cooked porkchop","cooked pork"],5],
+      [["pečeni krumpir","baked potato"],6],[["pečeno pile","cooked chicken"],7],[["pečena janjetina","cooked mutton"],8],
+      [["sirova govedina","govedina","beef","raw beef"],8],[["sirova svinjetina","svinjetina","porkchop","raw porkchop"],8],
+      [["pečena riba","cooked cod"],9],[["pile","sirovo pile","chicken","raw chicken"],9],[["keks","cookie"],10],
+      [["pečeni losos","cooked salmon"],11],[["kriška lubenice","melon slice"],11],[["cikla","beetroot"],12],[["pečeni zec","cooked rabbit"],12],
+      [["pita od bundeve","pumpkin pie"],13],[["juha od gljiva","mushroom stew"],14],[["juha od cikle","beetroot soup"],15],
+      [["med","honey bottle"],16],[["zečji gulaš","rabbit stew"],17],[["zlatna mrkva","golden carrot"],17],[["trulo meso","rotten flesh"],18],
+      [["sušena alga","dried kelp"],18],[["glow berries","svjetleće bobice"],20],[["pauk oko","spider eye"],20],
+      [["napuhača","pufferfish"],22],[["chorus fruit"],23],[["sumnjiva juha","suspicious stew"],24],[["začarana zlatna jabuka","enchanted golden apple"],25]] },
+    { p: "Navedi neki park prirode ili nacionalni park u Hrvatskoj", o: [
+      [["Plitvice","Plitvička jezera"],3],[["Krka"],4],[["Kornati"],6],[["Velebit"],8],
+      [["Paklenica"],9],[["Mljet"],11],[["Biokovo"],12],[["Risnjak"],14],[["Učka"],16],[["Telašćica"],18],[["Lonjsko polje"],20],[["Kopački rit"],22],
+      [["Brijuni"],9],[["Sjeverni Velebit"],10],[["Medvednica"],11],[["Papuk"],13],[["Žumberak","Žumberak - Samoborsko gorje"],17],
+      [["Lastovo","Lastovsko otočje"],19],[["Vransko jezero"],20],[["Dinara"],22]] },
+    { p: "Navedi neku državu u Europi", o: [
+      [["Njemačka","Germany"],3],[["Italija"],4],[["Francuska"],5],[["Španjolska"],6],[["Austrija"],8],
+      [["Grčka"],10],[["Švicarska"],12],[["Norveška"],14],[["Portugal"],15],[["Island"],18],[["Malta"],22],[["Lihtenštajn"],25],
+      [["Velika Britanija","Engleska","UK","Ujedinjeno Kraljevstvo"],4],[["Rusija"],6],[["Slovenija"],6],[["Poljska"],7],[["Nizozemska"],7],[["Mađarska"],7],
+      [["Srbija"],8],[["Bosna i Hercegovina","BiH","Bosna"],8],[["Ukrajina"],8],[["Belgija"],9],[["Švedska"],9],[["Češka"],9],
+      [["Rumunjska"],10],[["Crna Gora"],11],[["Bugarska"],11],[["Danska"],12],[["Finska"],12],[["Irska"],12],[["Slovačka"],13],
+      [["Albanija"],14],[["Sjeverna Makedonija","Makedonija"],14],[["Kosovo"],16],[["Litva"],17],[["Bjelorusija"],17],[["Latvija"],18],[["Estonija"],18],
+      [["Moldavija"],19],[["Luksemburg"],19],[["Cipar"],21],[["Monako"],22],[["San Marino"],23],[["Andora"],24],[["Vatikan"],24]] },
+    { p: "Navedi neku igricu osim Minecrafta", o: [
+      [["Fortnite"],3],[["GTA","Grand Theft Auto"],4],[["Roblox"],5],[["FIFA","EA FC"],6],[["Among Us"],8],
+      [["Fall Guys"],12],[["Terraria"],14],[["Valorant"],15],[["Stardew Valley"],20],[["Hollow Knight"],24],
+      [["Call of Duty","COD"],4],[["Counter-Strike","CS","CS2","CS:GO"],4],[["Pokemon","Pokémon"],7],[["Brawl Stars"],7],[["Subway Surfers"],8],
+      [["League of Legends","LoL"],8],[["Mario","Super Mario"],6],[["PUBG"],9],[["Clash of Clans"],9],[["Clash Royale"],10],[["Candy Crush"],10],
+      [["Rocket League"],10],[["Apex Legends","Apex"],11],[["Overwatch"],11],[["Skyrim"],12],[["Zelda"],12],[["Red Dead Redemption","RDR"],13],
+      [["Genshin Impact","Genshin"],13],[["Dota 2","Dota"],14],[["Elden Ring"],14],[["The Witcher","Witcher"],15],[["Rust"],15],[["Cyberpunk 2077","Cyberpunk"],16],
+      [["Half-Life"],17],[["Valheim"],17],[["Portal"],18],[["Dark Souls"],18],[["Subnautica"],19],[["Undertale"],20],[["Cuphead"],21],[["Hades"],22],[["Celeste"],24]] },
+    { p: "Navedi neko voće", o: [
+      [["banana"],3],[["naranča"],4],[["jagoda"],5],[["kruška"],7],[["šljiva"],9],[["višnja"],11],
+      [["kivi"],13],[["mango"],15],[["smokva"],18],[["nektarina"],20],[["kaki"],22],
+      [["jabuka"],3],[["grožđe"],5],[["mandarina"],5],[["limun"],6],[["breskva"],6],[["lubenica"],6],[["trešnja"],7],[["ananas"],8],[["marelica"],8],
+      [["malina"],9],[["borovnica"],10],[["dinja"],10],[["grejp"],12],[["avokado"],14],[["kupina"],14],[["limeta"],15],[["brusnica"],15],
+      [["kokos"],16],[["šipak","nar"],16],[["ribizl"],17],[["papaja"],19],[["maslina"],19],[["aronija"],21],[["liči"],22],[["mušmula"],22],[["dud"],23],
+      [["nespola"],24],[["zmajevo voće","dragon fruit","pitaya"],24]] },
+    { p: "Navedi neki nogometni klub", o: [
+      [["Dinamo","GNK Dinamo"],3],[["Hajduk","HNK Hajduk"],3],[["Real Madrid"],4],[["Barcelona"],4],[["Rijeka","HNK Rijeka"],6],[["Osijek","NK Osijek"],8],
+      [["Liverpool"],10],[["Juventus"],12],[["Lokomotiva"],16],[["Gorica","HNK Gorica"],18],[["Istra 1961","Istra"],22],
+      [["Manchester United","Man United"],5],[["Bayern Munich","Bayern","Bayern München"],5],[["Chelsea"],6],[["Arsenal"],6],[["Manchester City","Man City"],7],[["PSG","Paris Saint-Germain"],7],
+      [["Milan","AC Milan"],8],[["Inter","Inter Milan"],8],[["Atletico Madrid","Atlético Madrid"],9],[["Borussia Dortmund","Dortmund"],10],[["Crvena zvezda"],10],
+      [["Roma"],11],[["Tottenham","Spurs"],11],[["Napoli"],12],[["Ajax"],12],[["Partizan"],12],[["Lazio"],13],[["Porto"],14],[["Benfica"],14],[["Sevilla"],14],[["Valencia"],14],
+      [["Slaven Belupo"],15],[["Leipzig","RB Leipzig"],15],[["Leverkusen","Bayer Leverkusen"],15],[["Šibenik","HNK Šibenik"],17],[["Varaždin","NK Varaždin"],18],[["Celtic"],19],
+      [["Cibalia"],20],[["NK Zagreb","Zagreb"],20],[["Inter Zaprešić"],21],[["Zadar","NK Zadar"],22],[["Zrinjski"],23],[["Sesvete"],24],[["Solin"],25]] },
+    { p: "Navedi nekog hrvatskog nogometaša", o: [
+      [["Luka Modrić","Modrić"],2],[["Davor Šuker","Šuker"],4],[["Ivan Rakitić","Rakitić"],5],[["Ivan Perišić","Perišić"],6],[["Mateo Kovačić","Kovačić"],7],[["Mario Mandžukić","Mandžukić"],8],
+      [["Joško Gvardiol","Gvardiol"],9],[["Andrej Kramarić","Kramarić"],10],[["Zvonimir Boban","Boban"],11],[["Dominik Livaković","Livaković"],12],[["Marcelo Brozović","Brozović"],13],[["Domagoj Vida","Vida"],16],[["Darijo Srna","Srna"],20],
+      [["Robert Prosinečki","Prosinečki"],12],[["Dejan Lovren","Lovren"],12],[["Ivica Olić","Olić"],14],[["Nikola Vlašić","Vlašić"],14],[["Ante Rebić","Rebić"],15],
+      [["Šime Vrsaljko","Vrsaljko"],15],[["Mario Pašalić","Pašalić"],16],[["Lovro Majer","Majer"],17],[["Borna Sosa","Sosa"],17],[["Slaven Bilić","Bilić"],17],
+      [["Niko Kranjčar","Kranjčar"],17],[["Bruno Petković","Petković"],17],[["Danijel Subašić","Subašić"],17],[["Vedran Ćorluka","Ćorluka"],18],[["Stipe Pletikosa","Pletikosa"],18],
+      [["Robert Jarni","Jarni"],18],[["Niko Kovač"],18],[["Ante Budimir","Budimir"],18],[["Aljoša Asanović","Asanović"],19],[["Marko Pjaca","Pjaca"],19],[["Mislav Oršić","Oršić"],19],
+      [["Igor Štimac","Štimac"],20],[["Dario Šimić","Šimić"],20],[["Luka Sučić","Sučić"],20],[["Alen Bokšić","Bokšić"],21],[["Josip Juranović","Juranović"],21],[["Josip Šutalo","Šutalo"],22]] },
+    { p: "Navedi neki planet ili tijelo Sunčevog sustava", o: [
+      [["Zemlja"],3],[["Mars"],4],[["Jupiter"],5],[["Mjesec"],6],[["Venera"],7],[["Sunce"],8],
+      [["Saturn"],9],[["Merkur"],11],[["Neptun"],14],[["Uran"],16],[["Pluton"],19],
+      [["Titan"],17],[["Europa"],20],[["Io"],21],[["Ganimed"],22],[["Ceres"],22],[["Kalisto"],23],[["Fobos"],23],[["Deimos"],24],[["Triton"],24],[["Eris"],24]] },
+    { p: "Navedi neki biom u Minecraftu", o: [
+      [["šuma","forest"],3],[["pustinja","desert"],4],[["ocean"],5],[["planine","mountains"],8],[["savana","savanna"],9],
+      [["tajga","taiga"],11],[["džungla","jungle"],12],[["močvara","swamp"],14],[["badlands","mesa"],17],[["cherry grove"],20],[["deep dark"],22],[["mushroom fields"],24],
+      [["ravnica","plains"],4],[["rijeka","river"],5],[["nether"],6],[["end"],7],[["plaža","beach"],7],[["snježna ravnica","snowy plains"],8],
+      [["špilje","caves"],9],[["tamna šuma","dark forest"],10],[["livada","meadow"],11],[["brezova šuma","birch forest"],12],[["windswept hills"],13],
+      [["suncokretova ravnica","sunflower plains"],14],[["grimizna šuma","crimson forest"],14],[["grove"],14],[["warped forest"],15],[["flower forest"],15],[["snowy slopes"],15],
+      [["bambusova džungla","bamboo jungle"],16],[["warm ocean"],16],[["old growth taiga"],16],[["frozen ocean"],17],[["jagged peaks"],17],[["soul sand valley"],17],
+      [["mangrove swamp"],18],[["frozen peaks"],18],[["ice spikes","ledene bodlje"],19],[["stony peaks"],19],[["basalt deltas"],20],[["lush caves"],21],
+      [["dripstone caves"],22],[["eroded badlands"],22],[["small end islands"],24],[["pale garden"],25]] },
+    { p: "Navedi neku čaroliju (enchantment) u Minecraftu", o: [
+      [["sharpness"],3],[["protection"],4],[["efficiency"],5],[["unbreaking"],6],[["mending"],7],[["fortune"],10],
+      [["looting"],12],[["silk touch"],13],[["fire aspect"],15],[["thorns"],17],[["riptide"],20],[["channeling"],22],[["frost walker"],24],
+      [["power"],9],[["knockback"],11],[["feather falling"],11],[["fire protection"],12],[["infinity"],12],[["smite"],13],
+      [["blast protection"],14],[["depth strider"],14],[["lure"],14],[["punch"],14],[["projectile protection"],15],[["respiration"],15],
+      [["flame"],16],[["sweeping edge"],16],[["luck of the sea"],16],[["aqua affinity"],17],[["multishot"],17],[["bane of arthropods"],18],[["piercing"],18],
+      [["soul speed"],19],[["loyalty"],19],[["quick charge"],19],[["impaling"],20],[["swift sneak"],21],[["binding curse","curse of binding"],22],
+      [["vanishing curse","curse of vanishing"],23],[["density"],24],[["breach"],25],[["wind burst"],25]] },
+    { p: "Navedi neku hrvatsku planinu", o: [
+      [["Velebit"],3],[["Biokovo"],4],[["Medvednica"],4],[["Dinara"],5],[["Učka"],8],[["Mosor"],10],
+      [["Papuk"],11],[["Sljeme"],12],[["Kozjak"],13],[["Kamešnica"],14],[["Ćićarija"],20],[["Snježnik"],22],
+      [["Risnjak"],9],[["Ivančica"],11],[["Kapela"],12],[["Kalnik"],13],[["Žumberak"],13],[["Bjelolasica"],14],[["Psunj"],14],
+      [["Ravna gora"],15],[["Sveti Jure"],15],[["Plješivica"],16],[["Klek"],16],[["Moslavačka gora"],17],[["Vaganski vrh"],17],
+      [["Dilj"],18],[["Zavižan"],18],[["Samoborsko gorje"],18],[["Krndija"],19],[["Strahinjščica"],21],[["Macelj"],24]] },
+    { p: "Navedi neku hrvatsku županiju", o: [
+      [["Splitsko-dalmatinska","splitska"],3],[["Grad Zagreb"],3],[["Zagrebačka"],4],[["Primorsko-goranska"],5],[["Osječko-baranjska"],6],[["Istarska"],7],
+      [["Zadarska"],9],[["Šibensko-kninska"],11],[["Varaždinska"],12],[["Dubrovačko-neretvanska"],13],[["Karlovačka"],15],
+      [["Međimurska"],16],[["Ličko-senjska"],18],[["Vukovarsko-srijemska"],19],[["Požeško-slavonska"],22],[["Virovitičko-podravska"],23],
+      [["Sisačko-moslavačka"],10],[["Koprivničko-križevačka"],14],[["Bjelovarsko-bilogorska"],15],[["Brodsko-posavska"],17],[["Krapinsko-zagorska"],14]] },
+    { p: "Navedi neko drvo", o: [
+      [["hrast"],3],[["bor"],4],[["bukva"],5],[["jela"],7],[["smreka"],8],[["maslina"],10],
+      [["lipa"],11],[["javor"],13],[["jasen"],15],[["cedar"],20],[["ariš"],24],
+      [["breza"],6],[["jabuka"],6],[["kesten","pitomi kesten"],7],[["orah"],7],[["topola"],8],[["kruška"],8],[["vrba"],9],[["trešnja"],9],[["šljiva"],9],
+      [["jablan"],11],[["divlji kesten"],12],[["bagrem"],12],[["grab"],12],[["brijest"],13],[["joha"],14],[["palma"],14],[["platana"],14],
+      [["čempres"],15],[["cer"],16],[["smokva"],16],[["magnolija"],16],[["crnika"],17],[["dud"],17],[["klen"],18],[["eukaliptus"],18],
+      [["tisa"],19],[["bambus"],20],[["sekvoja"],21],[["kleka"],21],[["ginko"],22],[["baobab"],23]] },
+    { p: "Navedi neki školski predmet", o: [
+      [["matematika"],3],[["hrvatski","hrvatski jezik"],3],[["engleski","engleski jezik"],4],[["tjelesni","TZK","tjelesna i zdravstvena kultura"],5],[["povijest"],6],[["geografija"],7],
+      [["biologija"],8],[["kemija"],9],[["fizika"],10],[["informatika"],11],[["likovni","likovna kultura"],13],[["glazbeni","glazbena kultura"],14],[["vjeronauk"],16],[["latinski"],22],[["filozofija"],24],
+      [["priroda i društvo"],5],[["priroda"],6],[["njemački","njemački jezik"],8],[["tehnička kultura"],10],[["sat razrednika"],12],[["talijanski"],12],
+      [["francuski"],14],[["svijet oko nas"],15],[["politika i gospodarstvo"],16],[["građanski odgoj"],17],[["ekonomija"],17],[["etika"],18],
+      [["psihologija"],18],[["zdravstveni odgoj"],19],[["sociologija"],20],[["španjolski"],20],[["logika"],22],[["ruski"],24],[["grčki"],25]] }
+  ];
+
+  // ---------- bosanska verzija ----------
+  // pitanja koja se u bosanskoj verziji samo drugačije pišu
+  var BS_TEKST = {
+    "Navedi neku državu u Europi": "Navedi neku državu u Evropi",
+    "Navedi neki planet ili tijelo Sunčevog sustava": "Navedi neku planetu ili tijelo Sunčevog sistema"
+  };
+
+  // pitanja o Hrvatskoj zamjenjujemo bosanskohercegovačkim (ključ je hrvatsko pitanje)
+  var BS_PITANJA = {
+    "Navedi neki hrvatski otok": { p: "Navedi neko jezero ili vodopad u Bosni i Hercegovini", o: [
+      [["Jablaničko jezero","Jablanica"],3],[["Plivsko jezero","Pliva"],4],[["Kravice","Kravica","Vodopad Kravice"],4],
+      [["Jajački vodopad","Vodopad u Jajcu"],5],[["Boračko jezero","Boračko"],6],[["Buško jezero","Buško blato"],6],
+      [["Modrac","Jezero Modrac"],8],[["Štrbački buk","Štrbački"],9],[["Hutovo blato"],10],[["Ramsko jezero","Rama"],11],
+      [["Bilećko jezero"],12],[["Blidinje","Blidinjsko jezero"],12],[["Crno jezero"],13],[["Prokoško jezero","Prokoško"],13],
+      [["Skakavac"],14],[["Perućačko jezero","Perućac"],15],[["Sniježnica"],16],[["Bardača"],17],[["Balkana"],18],[["Martin Brod"],20]] },
+    "Navedi neko hrvatsko jelo": { p: "Navedi neko bosansko jelo", o: [
+      [["ćevapi","ćevapčići"],3],[["burek"],3],[["pita"],5],[["sarma"],5],[["pljeskavica"],5],[["somun"],6],[["baklava"],6],
+      [["sirnica"],7],[["zeljanica"],7],[["begova čorba"],8],[["bosanski lonac"],9],[["krompiruša"],9],[["dolma"],10],
+      [["tufahija"],11],[["klepe"],12],[["bosanska kahva","kahva"],12],[["hurmašice"],13],[["japrak"],13],[["kajmak"],14],
+      [["kadaif"],15],[["ćufte"],15],[["uštipci"],16],[["tulumbe"],16],[["sogan dolma","sogan-dolma"],17],[["kačamak"],18],
+      [["tarhana","trahana"],20],[["bamija"],20]] },
+    "Navedi neki grad u Hrvatskoj": { p: "Navedi neki grad u Bosni i Hercegovini", o: [
+      [["Sarajevo"],2],[["Banja Luka"],3],[["Tuzla"],4],[["Zenica"],5],[["Mostar"],5],[["Bihać"],8],[["Brčko"],9],[["Bijeljina"],9],
+      [["Prijedor"],10],[["Trebinje"],11],[["Travnik"],12],[["Doboj"],12],[["Cazin"],13],[["Jajce"],13],[["Konjic"],14],[["Livno"],14],
+      [["Goražde"],15],[["Višegrad"],16],[["Visoko"],16],[["Gradačac"],17],[["Čapljina"],17],[["Foča"],18],[["Zvornik"],18],
+      [["Tešanj"],19],[["Široki Brijeg"],19],[["Srebrenik"],20],[["Bugojno"],20],[["Gračanica"],21],[["Mrkonjić Grad"],22],
+      [["Stolac"],22],[["Počitelj"],24],[["Kupres"],25]] },
+    "Navedi neku hrvatsku rijeku": { p: "Navedi neku rijeku u Bosni i Hercegovini", o: [
+      [["Bosna"],3],[["Drina"],3],[["Neretva"],4],[["Una"],5],[["Sava"],5],[["Vrbas"],6],[["Miljacka"],8],[["Spreča"],9],
+      [["Trebišnjica"],10],[["Ukrina"],12],[["Lašva"],12],[["Sana"],13],[["Krivaja"],13],[["Željeznica"],14],[["Fojnica"],15],
+      [["Usora"],16],[["Pliva"],16],[["Rama"],17],[["Janj"],18],[["Tinja"],19],[["Trebižat"],20],[["Jala"],20],[["Rzav"],21],
+      [["Bistrica"],22],[["Jadar"],24],[["Krupa"],24]] },
+    "Navedi neku hrvatsku planinu": { p: "Navedi neku planinu u Bosni i Hercegovini", o: [
+      [["Bjelašnica"],3],[["Jahorina"],3],[["Trebević"],4],[["Igman"],5],[["Treskavica"],8],[["Vlašić"],8],[["Kozara"],9],
+      [["Romanija"],10],[["Maglić"],12],[["Zelengora"],13],[["Čvrsnica"],14],[["Prenj"],14],[["Vranica"],15],[["Ozren"],15],
+      [["Čemerno"],16],[["Plješevica"],17],[["Konjuh"],17],[["Grmeč"],18],[["Majevica"],18],[["Cincar"],20],[["Volujak"],20],
+      [["Šator"],21],[["Dinara"],22],[["Raduša"],23],[["Bitovnja"],24],[["Vitorog"],25]] },
+    "Navedi neki park prirode ili nacionalni park u Hrvatskoj": { p: "Navedi neki nacionalni park ili zaštićeno područje u BiH", o: [
+      [["Sutjeska"],3],[["Una"],4],[["Kozara"],6],[["Vrelo Bosne"],7],[["Hutovo blato"],8],[["Blidinje"],9],[["Perućica"],10],
+      [["Drina"],12],[["Skakavac"],13],[["Bijambare"],14],[["Tajan"],17],[["Janj","Prašuma Janj"],18],[["Lom","Prašuma Lom"],20]] },
+    "Navedi neku hrvatsku županiju": { p: "Navedi neki kanton u Federaciji BiH", o: [
+      [["Kanton Sarajevo","Sarajevski"],3],[["Tuzlanski","Tuzlanski kanton"],4],[["Zeničko-dobojski","Zeničko-dobojski kanton"],5],
+      [["Unsko-sanski","Unsko-sanski kanton"],7],[["Hercegovačko-neretvanski","Hercegovačko-neretvanski kanton"],8],
+      [["Srednjobosanski","Srednjobosanski kanton"],11],[["Posavski","Posavski kanton"],14],
+      [["Bosansko-podrinjski","Bosansko-podrinjski kanton"],14],[["Zapadnohercegovački","Zapadnohercegovački kanton"],16],
+      [["Hercegbosanski","Kanton 10","Livanjski"],18]] },
+    "Navedi nekog hrvatskog nogometaša": { p: "Navedi nekog bosanskohercegovačkog nogometaša", o: [
+      [["Edin Džeko","Džeko"],2],[["Miralem Pjanić","Pjanić"],3],[["Vedad Ibišević","Ibišević"],5],[["Zvjezdan Misimović","Misimović"],6],
+      [["Sead Kolašinac","Kolašinac"],7],[["Asmir Begović","Begović"],8],[["Emir Spahić","Spahić"],10],[["Sejad Salihović","Salihović"],11],
+      [["Hasan Salihamidžić","Salihamidžić"],11],[["Edin Višća","Višća"],12],[["Senad Lulić","Lulić"],12],[["Ermin Bičakčić","Bičakčić"],13],
+      [["Mehmed Baždarević","Baždarević"],14],[["Rade Krunić","Krunić"],14],[["Meho Kodro","Kodro"],15],[["Ermedin Demirović","Demirović"],15],
+      [["Amar Dedić","Dedić"],15],[["Gojko Cimirot","Cimirot"],16],[["Elvir Bolić","Bolić"],17],[["Muhamed Bešić","Bešić"],17],
+      [["Armin Hodžić","Hodžić"],18],[["Anel Ahmedhodžić","Ahmedhodžić"],18],[["Haris Hajradinović","Hajradinović"],20],
+      [["Smail Prevljak","Prevljak"],20],[["Jusuf Gazibegović","Gazibegović"],21]] },
+    "Navedi neki nogometni klub": { p: "Navedi neki nogometni klub", o: [
+      [["Sarajevo","FK Sarajevo"],3],[["Željezničar","FK Željezničar","Željo"],3],[["Real Madrid"],4],[["Barcelona"],4],
+      [["Zrinjski","HŠK Zrinjski","Zrinjski Mostar"],5],[["Bayern Munich","Bayern","Bayern München"],5],[["Borac","FK Borac","Borac Banja Luka"],6],
+      [["Liverpool"],8],[["Velež","FK Velež","Velež Mostar"],8],[["Široki Brijeg","NK Široki Brijeg","Široki"],10],
+      [["Tuzla City","FK Tuzla City"],11],[["Sloboda","FK Sloboda Tuzla","Sloboda Tuzla"],12],[["Radnik","Radnik Bijeljina"],14],
+      [["Čelik","NK Čelik","Čelik Zenica"],14],[["Olimpik","FK Olimpik"],16],[["Zvijezda 09","Zvijezda"],17],[["Posušje","NK Posušje"],18],
+      [["Igman","Igman Konjic"],20],[["Krupa","FK Krupa"],20],[["Rudar Prijedor","Rudar"],22],[["Mladost Doboj Kakanj"],22],
+      [["Leotar","FK Leotar","Leotar Trebinje"],24],[["Jedinstvo Bihać","Jedinstvo"],24]] }
+  };
+
+  // bosanski oblici riječi (prvi prikazani oblik je bosanski)
+  var BS_ALIASI = {
+    "kruh": ["hljeb","hleb"], "krumpir": ["krompir"], "pečeni krumpir": ["pečeni krompir"],
+    "naranča": ["narandža"], "narančasta": ["narandžasta"], "marelica": ["kajsija"], "kolač": ["torta"],
+    "povijest": ["historija"], "kemija": ["hemija"], "hrvatski": ["bosanski","bosanski jezik"], "hrvatski jezik": ["bosanski jezik"],
+    "tjelesni": ["fizičko","fizički"], "glazbeni": ["muzički","muzičko"], "glazbena kultura": ["muzička kultura"],
+    "sat razrednika": ["čas razrednika"], "ocean": ["okean"], "deva": ["kamila"], "kramp": ["pijuk"],
+    "radni stol": ["radni sto"], "juha od gljiva": ["supa od pečuraka"], "juha od cikle": ["supa od cikle"],
+    "Nizozemska": ["Holandija"], "Rumunjska": ["Rumunija"], "Litva": ["Litvanija"]
+  };
+
+  var el = function (id) { return document.getElementById(id); };
+  var cesta = el("cesta"), put = el("put"), auto = el("auto");
+  var DUZINA = cesta.getTotalLength();
+  var stanje = "start";   // start | pitanje | rezultat | kraj
+  var runda, km, prikazaniKm = 0, pitanja, anim;
+  var tajmerId = null, pocetak = 0;
+  var prijedlog = null, prijedlogUnos = "";
+
+  // vozilo ovisi o tome koliko je odgovor rijedak (km koje taj odgovor nosi)
+  var VOZILA = [
+    { ime: "Pješice",    ikona: "🚶", boja: "#78716c", do: 4 },
+    { ime: "Bicikl",     ikona: "🚲", boja: "#dc2626", do: 7 },
+    { ime: "Autobus",    ikona: "🚌", boja: "#2563eb", do: 11 },
+    { ime: "Vlak",       ikona: "🚆", boja: "#0891b2", do: 15 },
+    { ime: "Auto",       ikona: "🚗", boja: "#f59e0b", do: 19 },
+    { ime: "Gliser",     ikona: "🚤", boja: "#16a34a", do: 22 },
+    { ime: "Helikopter", ikona: "🚁", boja: "#a855f7", do: 999 }
+  ];
+
+  function vozilo(km) {
+    for (var i = 0; i < VOZILA.length; i++) if (km <= VOZILA[i].do) return VOZILA[i];
+    return VOZILA[VOZILA.length - 1];
+  }
+
+  (function () {
+    var kutija = document.getElementById("vozila"), prethodno = 0;
+    VOZILA.forEach(function (v, i) {
+      var raspon = i === 0 ? "do " + v.do + " km"
+        : (i === VOZILA.length - 1 ? (prethodno + 1) + "+ km" : (prethodno + 1) + "–" + v.do + " km");
+      prethodno = v.do;
+      var d = document.createElement("div");
+      d.className = "vozilo";
+      d.innerHTML = '<div class="ikona"></div><div class="ime"></div><div class="raspon"></div>';
+      d.querySelector(".ikona").style.background = v.boja;
+      d.querySelector(".ikona").textContent = v.ikona;
+      d.querySelector(".ime").textContent = v.ime;
+      d.querySelector(".raspon").textContent = raspon;
+      kutija.appendChild(d);
+    });
+  })();
+
+  // ---------- stajališta na cesti ----------
+  var stajalista = [];
+  STOPE.forEach(function (s, i) {
+    var p = cesta.getPointAtLength((s[1] / CILJ) * DUZINA);
+    var g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    var c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    c.setAttribute("cx", p.x); c.setAttribute("cy", p.y); c.setAttribute("r", 7);
+    c.setAttribute("fill", "#ffffff"); c.setAttribute("stroke", "#9ca3af"); c.setAttribute("stroke-width", 3);
+    var t = document.createElementNS("http://www.w3.org/2000/svg", "text");
+    t.setAttribute("x", p.x);
+    t.setAttribute("y", p.y + (i % 2 === 0 ? -16 : 24));
+    t.setAttribute("text-anchor", i === 0 ? "start" : (i === STOPE.length - 1 ? "end" : "middle"));
+    t.setAttribute("font-size", 13); t.setAttribute("font-weight", 700);
+    t.setAttribute("fill", "#1f2937");
+    t.setAttribute("stroke", "#efe9d6"); t.setAttribute("stroke-width", 4); t.setAttribute("paint-order", "stroke");
+    t.textContent = s[0];
+    g.appendChild(c); g.appendChild(t);
+    el("stajalista").appendChild(g);
+    stajalista.push(c);
+  });
+
+  function crtaj(trenutniKm) {
+    var d = (Math.min(trenutniKm, CILJ) / CILJ) * DUZINA;
+    put.setAttribute("stroke-dasharray", d + " " + (DUZINA + 10));
+    var p = cesta.getPointAtLength(d);
+    var q = cesta.getPointAtLength(Math.min(DUZINA, d + 2));
+    var smjer = (q.x - p.x) >= 0 ? -1 : 1;
+    auto.setAttribute("transform", "translate(" + p.x + "," + (p.y - 4) + ") scale(" + smjer + ",1)");
+    stajalista.forEach(function (c, i) {
+      var prosao = trenutniKm >= STOPE[i][1];
+      c.setAttribute("fill", prosao ? "#16a34a" : "#ffffff");
+      c.setAttribute("stroke", prosao ? "#bbf7d0" : "#9ca3af");
+    });
+    var gdje = STOPE[0][0];
+    STOPE.forEach(function (s) { if (trenutniKm >= s[1]) gdje = s[0]; });
+    el("km").textContent = Math.min(Math.round(trenutniKm), CILJ) + " / " + CILJ + " km  •  Kod: " + gdje;
+  }
+
+  function pomakni(cilj) {
+    if (anim) cancelAnimationFrame(anim);
+    var od = prikazaniKm, trajanje = 1600, start = null;
+    function korak(t) {
+      if (start === null) start = t;
+      var f = Math.min(1, (t - start) / trajanje);
+      var e = f < 0.5 ? 2 * f * f : 1 - Math.pow(-2 * f + 2, 2) / 2;
+      prikazaniKm = od + (cilj - od) * e;
+      crtaj(prikazaniKm);
+      if (f < 1) anim = requestAnimationFrame(korak);
+    }
+    anim = requestAnimationFrame(korak);
+  }
+
+  // ---------- pomoćne funkcije ----------
+  function norm(s) {
+    return s.toLowerCase().replace(/đ/g, "d").replace(/dž/g, "dz")
+      .normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, "");
+  }
+
+  function lev(a, b) {
+    var m = a.length, n = b.length, i, j, d = [];
+    for (i = 0; i <= m; i++) { d[i] = [i]; }
+    for (j = 0; j <= n; j++) { d[0][j] = j; }
+    for (i = 1; i <= m; i++) {
+      for (j = 1; j <= n; j++) {
+        d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      }
+    }
+    return d[m][n];
+  }
+
+  function velikoSlovo(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+
+  function pomijesaj(a) {
+    a = a.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  // traži točan pogodak ili najsličniji odgovor (greška u tipkanju)
+  // točan pogodak = ista riječ (velika/mala slova nisu bitna, kvačice jesu);
+  // ako se razlikuje samo u kvačicama ili je tipfeler, nudimo prijedlog "Misliš na..."
+  function trazi(unos, sirovi, q) {
+    var cist = sirovi.toLowerCase().replace(/\s+/g, " ").trim();
+    var tocan = null, najbolji = null;
+    q.o.forEach(function (x) {
+      x[0].forEach(function (a) {
+        var na = norm(a), d = lev(unos, na);
+        if (d === 0 && a.toLowerCase() === cist) { tocan = { x: x, ime: x[0][0] }; return; }
+        var max = na.length <= 3 ? 0 : (na.length <= 6 ? 1 : 2);
+        if (d <= max && (!najbolji || d < najbolji.d)) najbolji = { d: d, x: x, ime: x[0][0] };
+      });
+    });
+    return { tocan: tocan, prijedlog: tocan ? null : najbolji };
+  }
+
+  // ---------- zvuk ----------
+  var audio = null, zvukUkljucen = true;
+  try { if (localStorage.getItem("domle_zvuk") === "0") zvukUkljucen = false; } catch (e) {}
+  el("zvuk").textContent = zvukUkljucen ? "🔊" : "🔇";
+
+  function audioKontekst() {
+    if (!audio) {
+      try { var AC = window.AudioContext || window.webkitAudioContext; if (AC) audio = new AC(); } catch (e) {}
+    }
+    if (audio && audio.state === "suspended") { try { audio.resume(); } catch (e) {} }
+    return audio;
+  }
+
+  function ton(freq, trajanje, glasnoca, vrsta, odgoda) {
+    if (!zvukUkljucen) return;
+    var ctx = audioKontekst();
+    if (!ctx) return;
+    var t0 = ctx.currentTime + (odgoda || 0);
+    var o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = vrsta; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(glasnoca, t0 + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + trajanje);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(t0); o.stop(t0 + trajanje + 0.02);
+  }
+
+  // "tit": kratki pisak svake sekunde (u zadnjih 5 sekundi viši)
+  function zvukTik(hitno) { ton(hitno ? 1500 : 1000, 0.07, 0.15, "square"); }
+  // "tun tun tun": tri duboka udarca kad vrijeme istekne
+  function zvukIstek() { for (var i = 0; i < 3; i++) ton(110, 0.3, 0.6, "triangle", i * 0.35); }
+
+  el("zvuk").addEventListener("click", function () {
+    zvukUkljucen = !zvukUkljucen;
+    el("zvuk").textContent = zvukUkljucen ? "🔊" : "🔇";
+    try { localStorage.setItem("domle_zvuk", zvukUkljucen ? "1" : "0"); } catch (e) {}
+    el("zvuk").blur();
+    if (zvukUkljucen) zvukTik(false);
+  });
+
+  // ---------- tajmer ----------
+  function zaustaviTajmer() { if (tajmerId) { clearInterval(tajmerId); tajmerId = null; } }
+
+  function prikaziTajmer(ostalo) {
+    var hitno = ostalo <= 5;
+    el("sekunde").textContent = Math.ceil(ostalo) + " s";
+    el("sekunde").className = "sekunde" + (hitno ? " hitno" : "");
+    el("traka").style.width = (Math.max(0, ostalo) / VRIJEME * 100) + "%";
+    el("traka").className = hitno ? "hitno" : "";
+  }
+
+  function pokreniTajmer() {
+    zaustaviTajmer();
+    pocetak = Date.now();
+    prikaziTajmer(VRIJEME);
+    var zadnjaSekunda = VRIJEME + 1;
+    tajmerId = setInterval(function () {
+      var ostalo = VRIJEME - (Date.now() - pocetak) / 1000;
+      if (ostalo <= 0) { prikaziTajmer(0); zaustaviTajmer(); istek(); return; }
+      var sek = Math.ceil(ostalo);
+      if (sek !== zadnjaSekunda) { zadnjaSekunda = sek; zvukTik(sek <= 5); }
+      prikaziTajmer(ostalo);
+    }, 100);
+  }
+
+  // svaka igra dobije drugačija pitanja: pamtimo koja su već bila, pa prvo idu nova
+  function odaberiPitanja() {
+    var vidjena = [];
+    try { vidjena = JSON.parse(localStorage.getItem("domle_vidjena")) || []; } catch (e) {}
+    var nova = PITANJA.filter(function (q) { return vidjena.indexOf(q.p) === -1; });
+    var odabrana;
+    if (nova.length >= KRUGOVA) {
+      odabrana = pomijesaj(nova).slice(0, KRUGOVA);
+    } else {
+      var stara = PITANJA.filter(function (q) { return vidjena.indexOf(q.p) !== -1; });
+      odabrana = pomijesaj(nova).concat(pomijesaj(stara)).slice(0, KRUGOVA);
+      vidjena = [];
+    }
+    odabrana.forEach(function (q) { if (vidjena.indexOf(q.p) === -1) vidjena.push(q.p); });
+    try { localStorage.setItem("domle_vidjena", JSON.stringify(vidjena)); } catch (e) {}
+    return pomijesaj(odabrana);
+  }
+
+  // ---------- tijek igre ----------
+  function nova() {
+    pitanja = odaberiPitanja();
+    runda = 0; km = 0; prikazaniKm = 0; stanje = "start";
+    zaustaviTajmer();
+    el("kraj").classList.add("skrij");
+    el("igra").classList.remove("skrij");
+    crtaj(0);
+    prikaziTajmer(VRIJEME);
+    auto.textContent = "🚶";
+    el("uvod").classList.remove("skrij");
+    el("krug").textContent = "Spreman?";
+    el("pitanje").textContent = "Imaš " + VRIJEME + " sekundi za svako pitanje. Odbrojavanje kreće kad pritisneš ENTER.";
+    el("forma").classList.add("skrij");
+    el("prijedlog").classList.add("skrij");
+    el("rez").innerHTML = '<button id="dalje">START (ENTER)</button>';
+    el("rez").classList.remove("skrij");
+    el("dalje").addEventListener("click", napred);
+  }
+
+  function pokreniPitanje() {
+    stanje = "pitanje";
+    el("uvod").classList.add("skrij");
+    el("nema").classList.add("skrij");
+    prijedlog = null; prijedlogUnos = "";
+    el("krug").textContent = "Pitanje " + (runda + 1) + " od " + KRUGOVA;
+    el("pitanje").textContent = pitanja[runda].p;
+    el("odg").value = "";
+    el("odg").disabled = false;
+    el("rez").classList.add("skrij");
+    el("prijedlog").classList.add("skrij");
+    el("forma").classList.remove("skrij");
+    el("odg").focus();
+    pokreniTajmer();
+  }
+
+  function zavrsiPitanje(dobiveno, naslov, opis, klasa) {
+    stanje = "rezultat";
+    zaustaviTajmer();
+    km += dobiveno;
+    pomakni(km);
+    el("odg").disabled = true;
+    el("prijedlog").classList.add("skrij");
+    el("nema").classList.add("skrij");
+    var zadnje = km >= CILJ || runda === KRUGOVA - 1;
+    el("rez").innerHTML = '<div class="glavno ' + klasa + '"></div><div class="opis"></div>' +
+      '<button id="dalje">' + (zadnje ? "Rezultat (ENTER)" : "Sljedeće pitanje (ENTER)") + '</button>';
+    el("rez").querySelector(".glavno").textContent = naslov;
+    el("rez").querySelector(".opis").textContent = opis;
+    el("rez").classList.remove("skrij");
+    el("dalje").addEventListener("click", napred);
+  }
+
+  function istek() {
+    if (stanje !== "pitanje") return;
+    zvukIstek();
+    zavrsiPitanje(0, "Vrijeme je isteklo! +0 km", "Nisi stigao odgovoriti na vrijeme.", "crveno");
+  }
+
+  function rezultatOdgovora(x, ime) {
+    var dobiveno = x[1], opis, klasa;
+    if (dobiveno >= 18) { opis = "Vrlo rijedak odgovor! Vozi!"; klasa = "dobro"; }
+    else if (dobiveno >= 10) { opis = "Prilično rijedak odgovor."; klasa = "dobro"; }
+    else { opis = "Dosta čest odgovor, probaj nešto rjeđe."; klasa = "lose"; }
+    var v = vozilo(dobiveno);
+    auto.textContent = v.ikona;
+    zavrsiPitanje(dobiveno, v.ikona + " " + v.ime + "! „" + velikoSlovo(ime) + "“: +" + dobiveno + " km", opis, klasa);
+  }
+
+  el("forma").addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (stanje !== "pitanje") return;
+    var sirovi = el("odg").value.trim();
+    var unos = norm(sirovi);
+    if (!unos) return;
+
+    // potvrda prijedloga (isti unos, drugi put ENTER)
+    if (prijedlog && unos === prijedlogUnos) {
+      rezultatOdgovora(prijedlog.x, prijedlog.ime);
+      return;
+    }
+
+    var r = trazi(unos, sirovi, pitanja[runda]);
+    if (r.tocan) { rezultatOdgovora(r.tocan.x, r.tocan.ime); return; }
+
+    if (r.prijedlog) {
+      prijedlog = r.prijedlog; prijedlogUnos = unos;
+      el("pr-ime").textContent = velikoSlovo(r.prijedlog.ime);
+      el("pr-ne").innerHTML = 'Ne, pošalji „<span class="tekst"></span>“ <kbd>Esc</kbd>';
+      el("pr-ne").querySelector(".tekst").textContent = sirovi;
+      el("prijedlog").classList.remove("skrij");
+      return;
+    }
+
+    nemaNaListi(sirovi);
+  });
+
+  // odgovor kojeg nema ne kažnjava igrača: samo javi da ga nema i pusti ga da pokuša ponovo
+  function nemaNaListi(sirovi) {
+    prijedlog = null; prijedlogUnos = "";
+    el("prijedlog").classList.add("skrij");
+    el("nema").textContent = "„" + sirovi + "“: ovo nema na listi. Pokušaj nešto drugo!";
+    el("nema").classList.remove("skrij");
+    el("odg").focus();
+    el("odg").select();
+  }
+
+  // kad igrač promijeni tekst, prijedlog više ne vrijedi
+  el("odg").addEventListener("input", function () {
+    el("nema").classList.add("skrij");
+    if (prijedlog && norm(el("odg").value) !== prijedlogUnos) {
+      prijedlog = null; prijedlogUnos = "";
+      el("prijedlog").classList.add("skrij");
+    }
+  });
+
+  // "Ne, pošalji ..." šalje točno ono što je upisano
+  function posaljiKakoJeUpisano() {
+    if (stanje !== "pitanje" || !prijedlog) return;
+    var p = prijedlog, sirovi = el("odg").value.trim();
+    if (p.d === 0) { rezultatOdgovora(p.x, p.ime); return; }   // razlika samo u kvačicama: priznaje se
+    nemaNaListi(sirovi);
+  }
+
+  el("pr-potvrdi").addEventListener("click", function () {
+    if (stanje === "pitanje" && prijedlog) rezultatOdgovora(prijedlog.x, prijedlog.ime);
+  });
+  el("pr-ne").addEventListener("click", posaljiKakoJeUpisano);
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && stanje === "pitanje" && prijedlog) { e.preventDefault(); posaljiKakoJeUpisano(); }
+  });
+
+  function napred() {
+    audioKontekst();
+    if (stanje === "start") { pokreniPitanje(); return; }
+    if (stanje === "rezultat") {
+      runda++;
+      if (km >= CILJ || runda >= KRUGOVA) { kraj(); return; }
+      pokreniPitanje();
+    }
+  }
+
+  function gdjeSi() {
+    var g = STOPE[0][0];
+    STOPE.forEach(function (s) { if (km >= s[1]) g = s[0]; });
+    return g;
+  }
+
+  function kraj() {
+    stanje = "kraj";
+    el("igra").classList.add("skrij");
+    var k = el("kraj");
+    k.classList.remove("skrij");
+    if (km >= CILJ) {
+      k.innerHTML = "<h2>🏁 Stigao si u Split!</h2><p>Do Splita ti je trebalo <b>" + runda +
+        "</b> pitanja.</p><button id='opet'>IGRAJ PONOVO (ENTER)</button>";
+    } else {
+      k.innerHTML = "<h2>😅 Nisi stigao do Splita</h2><p>Stao si kod mjesta <b>" + gdjeSi() +
+        "</b>, ostalo ti je još <b>" + (CILJ - km) + " km</b>. Probaj s rjeđim odgovorima!</p><button id='opet'>IGRAJ PONOVO (ENTER)</button>";
+    }
+    el("opet").addEventListener("click", nova);
+  }
+
+  // ENTER za start, sljedeće pitanje i ponovnu igru (tijekom pitanja ENTER šalje odgovor kroz formu)
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Enter" || e.repeat) return;
+    if (document.getElementById("ow-modal") && !document.getElementById("ow-modal").classList.contains("skrij")) return;
+    if (stanje === "start" || stanje === "rezultat") { e.preventDefault(); napred(); }
+    else if (stanje === "kraj") { e.preventDefault(); nova(); }
+  });
+
+  // ================= OWNER PANEL =================
+  var OWNER_HASH = "4d15d87c95f90e20e534357bfeb67c753a8e38118c4d33e921f67e0900d73dbf", OWNER_SALT = "dokleog:";
+  var KLJUC_PIT = "domle_owner_pitanja";
+  var ORIGINAL = JSON.parse(JSON.stringify(PITANJA));
+
+  function sha256(s) {
+    var msg = unescape(encodeURIComponent(s)), len = msg.length, K = [], H = [], p = 2, i, j, d, pr;
+    while (K.length < 64) {
+      pr = true;
+      for (d = 2; d * d <= p; d++) if (p % d === 0) { pr = false; break; }
+      if (pr) { if (H.length < 8) H.push((Math.pow(p, 1 / 2) % 1) * 4294967296 | 0); K.push((Math.pow(p, 1 / 3) % 1) * 4294967296 | 0); }
+      p++;
+    }
+    var total = (((len + 8) >> 6) + 1) * 16, words = [], w = [];
+    for (i = 0; i < total; i++) words[i] = 0;
+    for (i = 0; i < len; i++) words[i >> 2] |= msg.charCodeAt(i) << (24 - (i % 4) * 8);
+    words[len >> 2] |= 0x80 << (24 - (len % 4) * 8);
+    words[total - 1] = len * 8;
+    for (var o = 0; o < total; o += 16) {
+      var a = H.slice();
+      for (j = 0; j < 64; j++) {
+        if (j < 16) w[j] = words[o + j];
+        else {
+          var g0 = w[j - 15], g1 = w[j - 2];
+          var s0 = ((g0 >>> 7) | (g0 << 25)) ^ ((g0 >>> 18) | (g0 << 14)) ^ (g0 >>> 3);
+          var s1 = ((g1 >>> 17) | (g1 << 15)) ^ ((g1 >>> 19) | (g1 << 13)) ^ (g1 >>> 10);
+          w[j] = (w[j - 16] + s0 + w[j - 7] + s1) | 0;
+        }
+        var e = a[4], S1 = ((e >>> 6) | (e << 26)) ^ ((e >>> 11) | (e << 21)) ^ ((e >>> 25) | (e << 7));
+        var ch = (e & a[5]) ^ (~e & a[6]);
+        var t1 = (a[7] + S1 + ch + K[j] + w[j]) | 0;
+        var A = a[0], S0 = ((A >>> 2) | (A << 30)) ^ ((A >>> 13) | (A << 19)) ^ ((A >>> 22) | (A << 10));
+        var maj = (A & a[1]) ^ (A & a[2]) ^ (a[1] & a[2]);
+        a = [(t1 + S0 + maj) | 0, a[0], a[1], a[2], (a[3] + t1) | 0, a[4], a[5], a[6]];
+      }
+      for (j = 0; j < 8; j++) H[j] = (H[j] + a[j]) | 0;
+    }
+    return H.map(function (x) { return ("00000000" + (x >>> 0).toString(16)).slice(-8); }).join("");
+  }
+
+  function validno(arr) {
+    if (!Array.isArray(arr) || arr.length < 1) return false;
+    return arr.every(function (q) {
+      return q && typeof q.p === "string" && q.p.trim() && Array.isArray(q.o) && q.o.length > 0 &&
+        q.o.every(function (x) { return Array.isArray(x) && Array.isArray(x[0]) && x[0].length > 0 && typeof x[1] === "number"; });
+    });
+  }
+
+  try {
+    var spremljeno = JSON.parse(localStorage.getItem(KLJUC_PIT));
+    if (validno(spremljeno) && spremljeno.length >= KRUGOVA) PITANJA = spremljeno;
+  } catch (e) {}
+
+  var ow = { ime: "", rad: null, idx: 0, pokusaji: 0, zakljucano: 0 };
+  var back = document.createElement("div");
+  back.id = "ow-modal"; back.className = "ow-back skrij";
+  back.innerHTML =
+    '<div class="ow-box">' +
+      '<div id="ow-login">' +
+        '<h2>🔑 Owner prijava</h2>' +
+        '<p class="ow-sub">Samo vlasnik igre može uređivati pitanja i odgovore.</p>' +
+        '<form id="ow-forma">' +
+          '<label>Ime<input id="ow-ime" type="text" autocomplete="username" placeholder="Tvoje ime"></label>' +
+          '<label>Šifra<input id="ow-sifra" type="password" autocomplete="current-password" placeholder="Šifra"></label>' +
+          '<div class="ow-greska skrij" id="ow-greska"></div>' +
+          '<div class="ow-red"><button type="submit">Prijava</button><button type="button" class="sek" id="ow-odustani">Odustani</button></div>' +
+        '</form>' +
+      '</div>' +
+      '<div id="ow-panel" class="skrij">' +
+        '<div class="ow-glava"><h2>✏️ Uređivanje igre</h2><div><span class="ow-tko" id="ow-tko"></span> <button type="button" class="sek" id="ow-odjava">Odjava</button></div></div>' +
+        '<label>Pitanje<select id="ow-sel"></select></label>' +
+        '<label>Tekst pitanja<input id="ow-pit" type="text"></label>' +
+        '<div class="ow-sub">Odgovori: upiši više oblika odvojenih zarezom (prvi se prikazuje igraču). KM = koliko je rijedak (1–25).</div>' +
+        '<div id="ow-lista"></div>' +
+        '<div class="ow-red"><button type="button" class="sek" id="ow-dodaj-odg">+ Odgovor</button><button type="button" class="sek" id="ow-dodaj-pit">+ Novo pitanje</button><button type="button" class="sek crvena" id="ow-brisi-pit">Obriši pitanje</button></div>' +
+        '<div class="ow-red"><button type="button" id="ow-spremi">💾 Spremi</button><button type="button" class="sek" id="ow-izvezi">Izvezi (.json)</button><button type="button" class="sek" id="ow-uvezi">Uvezi</button><button type="button" class="sek crvena" id="ow-reset">Vrati original</button><button type="button" class="sek" id="ow-zatvori">Zatvori</button></div>' +
+        '<div class="ow-info skrij" id="ow-info"></div>' +
+        '<input type="file" id="ow-datoteka" accept="application/json,.json" class="skrij">' +
+      '</div>' +
+    '</div>';
+  document.body.appendChild(back);
+
+  var podnozje = document.createElement("div");
+  podnozje.className = "ow-podnozje";
+  podnozje.innerHTML = '<button type="button" id="ow-otvori">🔑 Owner</button>';
+  document.querySelector(".wrap").appendChild(podnozje);
+
+  function o(id) { return document.getElementById(id); }
+  function info(t) { var n = o("ow-info"); n.textContent = t; n.classList.remove("skrij"); }
+  function owOtvoren() { return !back.classList.contains("skrij"); }
+
+  function owOtvori() {
+    zaustaviTajmer();
+    back.classList.remove("skrij");
+    if (ow.rad) { pokaziPanel(); } else {
+      o("ow-login").classList.remove("skrij"); o("ow-panel").classList.add("skrij");
+      o("ow-greska").classList.add("skrij");
+      o("ow-ime").value = ow.ime || ""; o("ow-sifra").value = "";
+      o("ow-ime").focus();
+    }
+  }
+  function owZatvori() {
+    back.classList.add("skrij");
+    nova();   // nova igra s (možda) izmijenjenim pitanjima
+  }
+
+  o("ow-otvori").addEventListener("click", owOtvori);
+  o("ow-odustani").addEventListener("click", owZatvori);
+  o("ow-zatvori").addEventListener("click", owZatvori);
+  back.addEventListener("keydown", function (e) { if (e.key === "Escape") owZatvori(); e.stopPropagation(); });
+
+  o("ow-forma").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var greska = o("ow-greska");
+    var ime = o("ow-ime").value.trim(), sifra = o("ow-sifra").value;
+    if (Date.now() < ow.zakljucano) {
+      greska.textContent = "Previše pokušaja. Pričekaj " + Math.ceil((ow.zakljucano - Date.now()) / 1000) + " s.";
+      greska.classList.remove("skrij"); return;
+    }
+    if (!ime) { greska.textContent = "Upiši svoje ime."; greska.classList.remove("skrij"); return; }
+    if (sha256(OWNER_SALT + sifra) === OWNER_HASH) {
+      ow.ime = ime; ow.pokusaji = 0;
+      ow.rad = JSON.parse(JSON.stringify(PITANJA)); ow.idx = 0;
+      o("ow-sifra").value = "";
+      pokaziPanel();
+    } else {
+      ow.pokusaji++;
+      if (ow.pokusaji >= 3) { ow.zakljucano = Date.now() + 15000; ow.pokusaji = 0; }
+      greska.textContent = "Pogrešna šifra.";
+      greska.classList.remove("skrij");
+      o("ow-sifra").value = ""; o("ow-sifra").focus();
+    }
+  });
+
+  function pokaziPanel() {
+    o("ow-login").classList.add("skrij");
+    o("ow-panel").classList.remove("skrij");
+    o("ow-info").classList.add("skrij");
+    o("ow-tko").textContent = "Owner: " + ow.ime;
+    iscrtajSve();
+  }
+
+  function iscrtajSve() {
+    var sel = o("ow-sel");
+    sel.innerHTML = "";
+    ow.rad.forEach(function (q, i) {
+      var op = document.createElement("option");
+      op.value = i; op.textContent = (i + 1) + ". " + q.p;
+      sel.appendChild(op);
+    });
+    sel.value = ow.idx;
+    iscrtajPitanje();
+  }
+
+  function iscrtajPitanje() {
+    var q = ow.rad[ow.idx];
+    o("ow-pit").value = q.p;
+    var lista = o("ow-lista");
+    lista.innerHTML = "";
+    q.o.forEach(function (x, i) {
+      var red = document.createElement("div"); red.className = "ow-odg";
+      var t = document.createElement("input"); t.type = "text"; t.value = x[0].join(", "); t.placeholder = "odgovor, drugi oblik";
+      var k = document.createElement("input"); k.type = "number"; k.min = 1; k.max = 25; k.value = x[1]; k.className = "ow-km";
+      var d = document.createElement("button"); d.type = "button"; d.className = "sek crvena"; d.textContent = "✕"; d.title = "Obriši odgovor";
+      t.addEventListener("input", function () {
+        x[0] = t.value.split(",").map(function (s) { return s.trim(); }).filter(Boolean);
+      });
+      k.addEventListener("input", function () { x[1] = Number(k.value) || 0; });
+      d.addEventListener("click", function () { q.o.splice(i, 1); iscrtajPitanje(); });
+      red.appendChild(t); red.appendChild(k); red.appendChild(d);
+      lista.appendChild(red);
+    });
+  }
+
+  o("ow-sel").addEventListener("change", function () { ow.idx = Number(o("ow-sel").value); iscrtajPitanje(); });
+  o("ow-pit").addEventListener("input", function () {
+    ow.rad[ow.idx].p = o("ow-pit").value;
+    var op = o("ow-sel").options[ow.idx]; if (op) op.textContent = (ow.idx + 1) + ". " + o("ow-pit").value;
+  });
+  o("ow-dodaj-odg").addEventListener("click", function () {
+    ow.rad[ow.idx].o.push([[""], 10]); iscrtajPitanje();
+    var polja = o("ow-lista").querySelectorAll("input[type=text]"); polja[polja.length - 1].focus();
+  });
+  o("ow-dodaj-pit").addEventListener("click", function () {
+    ow.rad.push({ p: "Novo pitanje", o: [[["odgovor"], 10]] });
+    ow.idx = ow.rad.length - 1; iscrtajSve(); o("ow-pit").select();
+  });
+  o("ow-brisi-pit").addEventListener("click", function () {
+    if (ow.rad.length <= 1) { info("Mora ostati barem jedno pitanje."); return; }
+    if (!confirm("Obrisati ovo pitanje?")) return;
+    ow.rad.splice(ow.idx, 1); ow.idx = Math.max(0, ow.idx - 1); iscrtajSve();
+  });
+
+  function ocisti(rad) {
+    return rad.map(function (q) {
+      var oo = q.o.filter(function (x) { return x[0].length > 0; }).map(function (x) {
+        return [x[0], Math.max(1, Math.min(25, Math.round(x[1]) || 1))];
+      });
+      return { p: q.p.trim(), o: oo };
+    });
+  }
+
+  o("ow-spremi").addEventListener("click", function () {
+    var c = ocisti(ow.rad);
+    if (!validno(c)) { info("Greška: svako pitanje mora imati tekst i barem jedan odgovor."); return; }
+    if (c.length < KRUGOVA) { info("Treba ti barem " + KRUGOVA + " pitanja (trenutno " + c.length + ")."); return; }
+    PITANJA = c; ow.rad = JSON.parse(JSON.stringify(c)); ow.idx = Math.min(ow.idx, ow.rad.length - 1);
+    var spremljenoOk = true;
+    try { localStorage.setItem(KLJUC_PIT, JSON.stringify(c)); } catch (e) { spremljenoOk = false; }
+    iscrtajSve();
+    info(spremljenoOk ? "Spremljeno ✓ (u ovom pregledniku). Zatvori panel za novu igru." : "Primijenjeno, ali preglednik nije dopustio trajno spremanje.");
+  });
+
+  o("ow-izvezi").addEventListener("click", function () {
+    var c = ocisti(ow.rad);
+    var blob = new Blob([JSON.stringify(c, null, 1)], { type: "application/json" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = "dokle-pitanja.json";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  });
+  o("ow-uvezi").addEventListener("click", function () { o("ow-datoteka").click(); });
+  o("ow-datoteka").addEventListener("change", function () {
+    var f = o("ow-datoteka").files[0]; if (!f) return;
+    var r = new FileReader();
+    r.onload = function () {
+      try {
+        var arr = JSON.parse(r.result);
+        if (!validno(arr)) throw 0;
+        ow.rad = arr; ow.idx = 0; iscrtajSve(); info("Uvezeno. Pritisni Spremi da se primijeni.");
+      } catch (e) { info("Datoteka nije ispravna."); }
+      o("ow-datoteka").value = "";
+    };
+    r.readAsText(f);
+  });
+  o("ow-reset").addEventListener("click", function () {
+    if (!confirm("Vratiti sva pitanja na originalna? Tvoje izmjene bit će izgubljene.")) return;
+    try { localStorage.removeItem(KLJUC_PIT); } catch (e) {}
+    PITANJA = JSON.parse(JSON.stringify(ORIGINAL));
+    ow.rad = JSON.parse(JSON.stringify(ORIGINAL)); ow.idx = 0; iscrtajSve();
+    info("Vraćeno na original.");
+  });
+  o("ow-odjava").addEventListener("click", function () { ow.rad = null; ow.ime = ""; owZatvori(); });
+  // ================= KRAJ OWNER PANELA =================
+
+  nova();
+})();
+</script>
+</body>
+</html>
